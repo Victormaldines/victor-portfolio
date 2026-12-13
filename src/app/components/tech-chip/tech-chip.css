@@ -1,0 +1,67 @@
+:host {
+  display: inline-flex;
+}
+
+.tech-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border: 1px solid var(--hairline-on-dark-strong);
+  background: transparent;
+  color: var(--text-on-dark);
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  cursor: default;
+  user-select: none;
+  transition:
+    border-color 0.25s var(--ease-expo-out),
+    background-color 0.25s var(--ease-expo-out),
+    padding-inline 0.28s var(--ease-expo-out);
+}
+
+.chip-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0;
+  height: 15px;
+  margin-right: 0;
+  opacity: 0;
+  color: var(--accent-ember);
+  overflow: hidden;
+  flex-shrink: 0;
+  transform: translateX(-6px) scale(0.75);
+  transition:
+    width 0.28s var(--ease-expo-out),
+    margin-right 0.28s var(--ease-expo-out),
+    opacity 0.22s ease,
+    transform 0.28s var(--ease-expo-out);
+}
+
+.chip-icon svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.chip-label {
+  white-space: nowrap;
+}
+
+.tech-chip:hover {
+  border-color: rgba(236, 32, 37, 0.72);
+  background: rgba(236, 32, 37, 0.07);
+}
+
+.tech-chip:hover .chip-icon {
+  width: 15px;
+  margin-right: 7px;
+  opacity: 1;
+  transform: translateX(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-chip,
+  .chip-icon {
+    transition: none;
+  }
+}

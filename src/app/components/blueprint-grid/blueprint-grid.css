@@ -1,0 +1,112 @@
+:host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  display: block;
+}
+
+:host.tone-dark {
+  --grid-line: var(--hairline-on-dark);
+  --grid-mark: rgba(243, 243, 243, 0.34);
+  --grid-label: var(--text-on-dark-muted);
+}
+
+:host.tone-light {
+  --grid-line: var(--hairline-on-light);
+  --grid-mark: rgba(11, 12, 15, 0.32);
+  --grid-label: var(--text-on-light-muted);
+}
+
+.grid-plane {
+  position: absolute;
+  inset: 0 var(--gutter);
+}
+
+.vertical-lines,
+.horizontal-lines {
+  position: absolute;
+  inset: 0;
+}
+
+.v-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: var(--grid-line);
+  transform-origin: top center;
+  transition: transform 0.6s var(--ease-expo-out);
+}
+
+.h-line {
+  position: absolute;
+  left: calc(var(--gutter) * -1);
+  right: calc(var(--gutter) * -1);
+  height: 1px;
+  background-color: var(--grid-line);
+  transform-origin: left center;
+  transition: transform 0.6s var(--ease-expo-out);
+}
+
+.corner-mark {
+  position: absolute;
+  color: var(--grid-mark);
+}
+
+.corner-mark.tl {
+  top: 14%;
+  left: -6px;
+  transform: translateY(-50%);
+}
+
+.corner-mark.tr {
+  top: 14%;
+  right: -6px;
+  transform: translateY(-50%);
+}
+
+.corner-mark.bl {
+  top: 86%;
+  left: -6px;
+  transform: translateY(-50%);
+}
+
+.corner-mark.br {
+  top: 86%;
+  right: -6px;
+  transform: translateY(-50%);
+}
+
+.label-tl,
+.label-tr,
+.label-bl {
+  position: absolute;
+  color: var(--grid-label);
+  font-size: 0.6875rem;
+}
+
+.label-tl {
+  top: calc(14% + 10px);
+  left: 10px;
+}
+
+.label-tr {
+  top: calc(14% + 10px);
+  right: 10px;
+  text-align: right;
+}
+
+.label-bl {
+  top: calc(86% + 10px);
+  left: 10px;
+}
+
+@media (max-width: 767px) {
+  .label-tl,
+  .label-tr,
+  .label-bl {
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
+  }
+}

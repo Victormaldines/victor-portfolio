@@ -1,0 +1,289 @@
+@if (project(); as slot) {
+  @if (detail(); as d) {
+    <div
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-project-title"
+      (click)="onBackdropClick($event)"
+    >
+      <div #modalScroller class="modal-shell">
+        <!-- Fixed/Sticky top chrome matching neuv.fr .entete -->
+        <header class="modal-entete">
+          <div class="entete-left">
+            <img
+              ngSrc="assets/logo-white.png"
+              width="696"
+              height="320"
+              alt=""
+              class="entete-logo"
+              aria-hidden="true"
+            />
+            <button
+              #backBtn
+              type="button"
+              class="entete-back mono-callout"
+              (click)="onClose()"
+            >
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path
+                  d="M12 7H2M2 7L6 3M2 7L6 11"
+                  stroke="currentColor"
+                  stroke-width="1.3"
+                  stroke-linecap="square"
+                />
+              </svg>
+              <span>PROJETOS</span>
+            </button>
+          </div>
+
+          <div class="entete-right">
+            <span class="mono-callout entete-title">
+              {{ slot.indexLabel }} · {{ slot.title }}
+            </span>
+            <button
+              type="button"
+              class="entete-close mono-callout"
+              aria-label="Fechar detalhes do projeto"
+              (click)="onClose()"
+            >
+              <span>ESC</span>
+              <span class="close-x" aria-hidden="true">×</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Section 1: Opening Split Hero (neuv.fr .ouverture) -->
+        <section class="modal-ouverture">
+          <div class="ouverture-copy">
+            <p class="mono-callout meta-muted">
+              PROJETO SELECIONADO <span class="ember-slash">/</span> {{ slot.indexLabel }}
+            </p>
+            <h1 id="modal-project-title" class="ouverture-titre">
+              <span>{{ d.headlineLines[0] }}</span>
+              <span class="ember-word">{{ d.headlineLines[1] }}</span>
+            </h1>
+            <p class="mono-callout ouverture-stack">{{ slot.discipline }}</p>
+
+            <div class="ouverture-actions">
+              <a
+                class="deploy-cta mono-callout"
+                [href]="d.deployUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>ACESSAR DEPLOY</span>
+                <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path
+                    d="M3 11L11 3M11 3H4.5M11 3V9.5"
+                    stroke="currentColor"
+                    stroke-width="1.35"
+                    stroke-linecap="square"
+                  />
+                </svg>
+              </a>
+              @if (d.deployNote) {
+                <p class="mono-callout deploy-note">{{ d.deployNote }}</p>
+              }
+            </div>
+          </div>
+
+          <figure
+            class="ouverture-plate"
+            [class.is-landscape]="!!d.heroMedia"
+          >
+            @if (d.heroMedia; as media) {
+              <div class="plate-box is-media">
+                <img
+                  [ngSrc]="media.src"
+                  [width]="media.width"
+                  [height]="media.height"
+                  priority
+                  [alt]="media.alt"
+                  class="plate-gif"
+                />
+              </div>
+              @if (media.caption) {
+                <figcaption class="mono-callout plate-caption">
+                  <span class="caption-dot" aria-hidden="true"></span>
+                  <span>{{ media.caption }}</span>
+                </figcaption>
+              }
+            } @else {
+              <div class="plate-box" [style.aspect-ratio]="slot.aspectRatio">
+                <img
+                  [ngSrc]="slot.plateAsset"
+                  [width]="slot.plateWidth"
+                  [height]="slot.plateHeight"
+                  priority
+                  [alt]="slot.plateAlt"
+                  class="plate-img"
+                />
+              </div>
+            }
+          </figure>
+
+          <div class="ouverture-fin" aria-hidden="true">
+            <span class="mono-callout meta-muted">ESTUDO DE CASO</span>
+            <span class="mono-callout meta-muted">ROLE PARA DETALHES ↓</span>
+          </div>
+        </section>
+
+        <!-- Section 2: Presentation & 12-Col Metadata Band (neuv.fr .presentation.grille) -->
+        <section class="modal-presentation editorial-grid">
+          <p class="presentation-wordmark" aria-hidden="true">{{ d.displayWordmark }}</p>
+
+          <dl class="fiche">
+            @for (item of d.metadata; track item.label) {
+              <div class="fiche-row">
+                <dt class="mono-callout meta-muted">{{ item.label }}</dt>
+                <dd class="fiche-val">
+                  @if (item.href) {
+                    <a
+                      class="fiche-link"
+                      [href]="item.href"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {{ item.value }}
+                    </a>
+                  } @else {
+                    {{ item.value }}
+                  }
+                </dd>
+              </div>
+            }
+          </dl>
+
+          <div class="propos">
+            <h2 class="propos-subhead">{{ d.subhead }}</h2>
+            <p class="propos-desc">{{ d.description }}</p>
+
+            <ul class="tech-list" aria-label="Principais tecnologias utilizadas">
+              @for (tech of d.technologies; track tech) {
+                <li class="tech-item">
+                  <app-tech-chip [label]="tech" />
+                </li>
+              }
+            </ul>
+          </div>
+        </section>
+
+        <!-- Section 3: Asymmetric Visual Plates Spread (neuv.fr .toile.grille) -->
+        @if (d.visualPlates.length > 0) {
+          <section class="modal-toile editorial-grid" aria-label="Capturas do sistema">
+            @for (plate of d.visualPlates; track plate.figure) {
+              <figure
+                class="spread-figure"
+                [class.fig-wide]="plate.layout === 'wide'"
+                [class.fig-detail]="plate.layout === 'detail'"
+              >
+                <button
+                  type="button"
+                  class="spread-frame spread-trigger"
+                  [attr.aria-label]="'Ampliar ' + plate.figure + ' — ' + plate.caption"
+                  (click)="openSlideByFigure(plate.figure)"
+                >
+                  <img
+                    [ngSrc]="plate.src"
+                    [width]="plate.width"
+                    [height]="plate.height"
+                    [alt]="plate.alt"
+                    class="spread-img"
+                  />
+                  <span class="zoom-badge mono-callout" aria-hidden="true">AMPLIAR +</span>
+                </button>
+                <figcaption class="spread-caption mono-callout">
+                  <span>{{ plate.figure }}</span>
+                  <span class="meta-muted">{{ plate.caption }}</span>
+                </figcaption>
+              </figure>
+            }
+          </section>
+        }
+
+        <!-- Section 4: Feature-08 Spotlight Architecture & Usability Grid -->
+        <app-feature-spotlight-grid
+          [heading]="d.featuresHeading"
+          [subtitle]="d.featuresSubtitle"
+          [features]="d.featureCards"
+          [colophonNote]="d.colophonNote"
+        />
+
+        <!-- Section 4b: Editorial Breather + Secondary Visual Spread (neuv.fr .souffle + .toile--suite) -->
+        @if (d.secondaryPlates && d.secondaryPlates.length > 0) {
+          <section class="modal-toile modal-toile-suite editorial-grid" aria-label="Fluxos detalhados do sistema">
+            @if (d.secondaryBreather) {
+              <p class="breather-label mono-callout">{{ d.secondaryBreather }}</p>
+            }
+            @for (plate of d.secondaryPlates; track plate.figure) {
+              <figure
+                class="spread-figure"
+                [class.fig-wide]="plate.layout === 'wide'"
+                [class.fig-detail]="plate.layout === 'detail'"
+                [class.fig-detail-left]="plate.layout === 'detail-left'"
+                [class.fig-wide-right]="plate.layout === 'wide-right'"
+              >
+                <button
+                  type="button"
+                  class="spread-frame spread-trigger"
+                  [attr.aria-label]="'Ampliar ' + plate.figure + ' — ' + plate.caption"
+                  (click)="openSlideByFigure(plate.figure)"
+                >
+                  <img
+                    [ngSrc]="plate.src"
+                    [width]="plate.width"
+                    [height]="plate.height"
+                    [alt]="plate.alt"
+                    class="spread-img"
+                  />
+                  <span class="zoom-badge mono-callout" aria-hidden="true">AMPLIAR +</span>
+                </button>
+                <figcaption class="spread-caption mono-callout">
+                  <span>{{ plate.figure }}</span>
+                  <span class="meta-muted">{{ plate.caption }}</span>
+                </figcaption>
+              </figure>
+            }
+          </section>
+        }
+
+        <!-- Section 5: Closing Suite & Footer Bar (neuv.fr .suite + .fin) -->
+        <footer class="modal-footer editorial-grid">
+          @if (nextSlot(); as next) {
+            <button
+              type="button"
+              class="suite-row"
+              (click)="onSelectNext()"
+            >
+              <span class="mono-callout meta-muted">PRÓXIMO SLOT · {{ next.indexLabel }}</span>
+              <span class="suite-name">{{ next.title }}</span>
+              <span class="mono-callout meta-muted">{{ next.discipline }}</span>
+            </button>
+          }
+
+          <div class="footer-links">
+            <button type="button" class="footer-action mono-callout" (click)="onClose()">
+              ← VOLTAR AOS PROJETOS
+            </button>
+            <a
+              class="footer-action mono-callout"
+              [href]="d.deployUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              ABRIR DEPLOY ↗
+            </a>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <app-plate-lightbox
+      [slides]="allSlides()"
+      [activeIndex]="lightboxIndex()"
+      (closeLightbox)="closeLightbox()"
+      (changeIndex)="setLightboxIndex($event)"
+    />
+  }
+}

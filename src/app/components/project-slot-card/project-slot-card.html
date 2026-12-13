@@ -1,0 +1,91 @@
+<button
+  type="button"
+  class="slot-card"
+  [class.is-published]="slot().status === 'published'"
+  [attr.aria-label]="
+    slot().status === 'published'
+      ? 'Inspecionar projeto ' + slot().indexLabel + ' — ' + slot().title
+      : slot().indexLabel + ' — ' + slot().title + ', ' + slot().discipline
+  "
+  (click)="onSelect()"
+>
+  <div class="slot-frame" [style.aspect-ratio]="slot().aspectRatio">
+    @if (slot().status === 'published') {
+      <div class="published-media" [style.transform]="parallaxTransform()">
+        <img
+          [ngSrc]="slot().plateAsset"
+          [width]="slot().plateWidth"
+          [height]="slot().plateHeight"
+          priority
+          [alt]="slot().plateAlt"
+          class="published-cover-img"
+        />
+      </div>
+      <span class="ember-tint-veil" aria-hidden="true"></span>
+      <span class="crop-mark cm-tl on-cover" aria-hidden="true"></span>
+      <span class="crop-mark cm-tr on-cover" aria-hidden="true"></span>
+      <span class="crop-mark cm-bl on-cover" aria-hidden="true"></span>
+      <span class="crop-mark cm-br on-cover" aria-hidden="true"></span>
+      <span class="inspect-pill mono-callout" aria-hidden="true">
+        <span class="seal-mark"></span>
+        <span>INSPECIONAR</span>
+      </span>
+    } @else {
+      <div class="frame-halftone halftone-field-light" aria-hidden="true"></div>
+
+      <span class="crop-mark cm-tl" aria-hidden="true"></span>
+      <span class="crop-mark cm-tr" aria-hidden="true"></span>
+      <span class="crop-mark cm-bl" aria-hidden="true"></span>
+      <span class="crop-mark cm-br" aria-hidden="true"></span>
+
+      <span class="mono-callout plate-code" aria-hidden="true">
+        {{ slot().archivalCode }}
+      </span>
+
+      <div class="plate-artwork" [style.transform]="parallaxTransform()" aria-hidden="true">
+        <img
+          [ngSrc]="slot().plateAsset"
+          [width]="slot().plateWidth"
+          [height]="slot().plateHeight"
+          [alt]="slot().plateAlt"
+          class="plate-dither-img"
+        />
+      </div>
+
+      <div class="empty-seal">
+        <span class="seal-mark" aria-hidden="true"></span>
+        <span class="mono-callout seal-label">SLOT RESERVADO</span>
+      </div>
+
+      <span class="mono-callout screen-spec" aria-hidden="true">
+        {{ slot().ditherScreenLabel }}
+      </span>
+    }
+  </div>
+
+  <div class="slot-legend">
+    <div class="legend-row-primary">
+      <span class="mono-callout legend-title">
+        {{ slot().indexLabel }} — {{ slot().title }}
+      </span>
+      <svg
+        class="legend-arrow"
+        width="14"
+        height="14"
+        viewBox="0 0 14 14"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M2 7H12M12 7L8 3M12 7L8 11"
+          stroke="currentColor"
+          stroke-width="1.25"
+          stroke-linecap="square"
+        />
+      </svg>
+    </div>
+    <span class="mono-callout legend-discipline">
+      {{ slot().discipline }}
+    </span>
+  </div>
+</button>

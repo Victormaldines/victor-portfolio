@@ -1,0 +1,37 @@
+<header class="top-bar">
+  <button
+    type="button"
+    class="brand-button"
+    aria-label="Voltar ao início do portfólio"
+    (click)="onReturnToHero()"
+  >
+    <img
+      ngSrc="assets/logo-dark.png"
+      width="696"
+      height="320"
+      priority
+      alt="Logo do portfólio"
+      class="brand-logo"
+    />
+  </button>
+
+  <nav class="nav-links" aria-label="Navegação principal">
+    <button
+      type="button"
+      class="nav-item mono-callout is-active"
+      aria-current="page"
+      (click)="onFocusProjects()"
+    >
+      <span class="active-dot" aria-hidden="true"></span>
+      <span>PROJETOS</span>
+    </button>
+
+    <button
+      type="button"
+      class="nav-item mono-callout"
+      (click)="onReturnToHero()"
+    >
+      <span>INÍCIO</span>
+    </button>
+  </nav>
+</header>

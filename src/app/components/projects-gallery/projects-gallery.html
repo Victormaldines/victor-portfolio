@@ -1,0 +1,122 @@
+<section
+  id="projetos"
+  class="gallery-stage"
+  aria-label="Aba de projetos selecionados"
+  [style.opacity]="galleryOpacity()"
+  [style.--cell-px.px]="cellPx()"
+  (pointerdown)="onPointerDown($event)"
+  (pointermove)="onPointerMove($event)"
+  (pointerup)="onPointerUp()"
+  (pointercancel)="onPointerUp()"
+  (pointerleave)="onPointerUp()"
+>
+  <app-blueprint-grid
+    tone="light"
+    [cellPx]="cellPx()"
+    topLeftLabel=""
+    topRightLabel=""
+    [showBottomMetric]="false"
+    [revealProgress]="gridDrawProgress()"
+  />
+
+  <div class="gallery-subheader">
+    <div class="subheader-left">
+      <h2 class="mono-callout section-heading">PROJETOS SELECIONADOS</h2>
+      <p class="mono-callout index-counter" aria-live="polite">
+        <span class="counter-current">{{ counter().current }}</span>
+        <span class="counter-slash" aria-hidden="true">/</span>
+        <span class="counter-total">{{ counter().total }}</span>
+      </p>
+    </div>
+
+    <div class="subheader-right">
+      @if (notice(); as message) {
+        <p class="mono-callout slot-notice" role="status" aria-live="polite">
+          <span class="notice-ember" aria-hidden="true"></span>
+          <span>{{ message }}</span>
+        </p>
+      } @else {
+        <p class="mono-callout archive-state">
+          <span class="state-ember" aria-hidden="true"></span>
+          <span>ARQUIVO ABERTO · NOVOS SISTEMAS EM BREVE</span>
+        </p>
+      }
+    </div>
+  </div>
+
+  <div class="track-viewport" [class.is-dragging]="isDragging()">
+    <ol
+      class="gallery-track"
+      [class.no-transition]="isDragging()"
+      [style.transform]="trackTransform()"
+    >
+      @for (slot of projects(); track slot.id; let i = $index) {
+        <li
+          #slotItem
+          class="project-slot"
+          [class.anchor-top]="slot.anchor === 'top'"
+          [class.anchor-bottom]="slot.anchor === 'bottom'"
+          [class.anchor-middle]="slot.anchor === 'middle'"
+          [class.span-3]="slot.colSpan === 3"
+          [class.span-4]="slot.colSpan === 4"
+          [class.span-6]="slot.colSpan === 6"
+        >
+          <app-project-slot-card
+            [slot]="slot"
+            [active]="activeIndex() === i"
+            [parallaxTransform]="getParallaxShift(i)"
+            (selectSlot)="onSelectSlot($event, i)"
+          />
+        </li>
+      }
+    </ol>
+  </div>
+
+  <div class="gallery-footer">
+    <span class="mono-callout footer-grid-metric" aria-hidden="true">
+      GRID · 12 × {{ cellPx() }} PX
+    </span>
+
+    <div class="gallery-controls" aria-label="Controles da galeria de projetos">
+      <div class="control-buttons">
+        <button
+          type="button"
+          class="control-btn"
+          aria-label="Projeto anterior"
+          [disabled]="isFirst()"
+          (click)="prevProject()"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M12.5 8H3.5M3.5 8L7.5 4M3.5 8L7.5 12"
+              stroke="currentColor"
+              stroke-width="1.35"
+              stroke-linecap="square"
+            />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="control-btn"
+          aria-label="Próximo projeto"
+          [disabled]="isLast()"
+          (click)="nextProject()"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12"
+              stroke="currentColor"
+              stroke-width="1.35"
+              stroke-linecap="square"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <span class="mono-callout drag-hint" aria-hidden="true">
+        ARRASTE · ← →
+      </span>
+    </div>
+  </div>
+</section>

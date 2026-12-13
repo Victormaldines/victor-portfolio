@@ -1,0 +1,36 @@
+<div class="grid-plane">
+  <div class="vertical-lines">
+    @for (col of columns; track col) {
+      <span
+        class="v-line"
+        [style.left.%]="(col / 12) * 100"
+        [style.transform]="'scaleY(' + lineScale() + ')'"
+      ></span>
+    }
+  </div>
+
+  <div class="horizontal-lines">
+    @for (pos of horizontals; track pos) {
+      <span
+        class="h-line"
+        [style.top.%]="pos"
+        [style.transform]="'scaleX(' + lineScale() + ')'"
+      ></span>
+    }
+  </div>
+
+  <span class="reg-mark corner-mark tl"></span>
+  <span class="reg-mark corner-mark tr"></span>
+  <span class="reg-mark corner-mark bl"></span>
+  <span class="reg-mark corner-mark br"></span>
+
+  @if (topLeftLabel()) {
+    <span class="mono-callout label-tl">{{ topLeftLabel() }}</span>
+  }
+  @if (topRightLabel()) {
+    <span class="mono-callout label-tr">{{ topRightLabel() }}</span>
+  }
+  @if (showBottomMetric()) {
+    <span class="mono-callout label-bl">GRID · 12 × {{ cellPx() }} PX</span>
+  }
+</div>

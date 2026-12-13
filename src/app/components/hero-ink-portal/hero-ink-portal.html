@@ -1,0 +1,92 @@
+<section class="hero-stage" aria-label="Abertura do portfólio">
+  <app-blueprint-grid
+    tone="dark"
+    [cellPx]="cellPx()"
+    topLeftLabel="COL 01 · ADS / CC"
+    topRightLabel="COL 12 · SOFTWARE & DADOS"
+    [style.opacity]="gridOpacity()"
+  />
+
+  <!-- Archival 1-bit bitmap dither classical Greek sculpture -->
+  <figure
+    class="greek-specimen"
+    aria-hidden="true"
+    [style.opacity]="bustOpacity()"
+    [style.transform]="'translate3d(0, ' + (contentTranslateY() * 0.5) + 'px, 0)'"
+  >
+    <div class="specimen-halftone halftone-field-dark"></div>
+    <img
+      ngSrc="assets/greek-hero-david.png"
+      width="313"
+      height="406"
+      priority
+      alt=""
+      class="specimen-image"
+    />
+    <figcaption class="mono-callout specimen-caption">
+      FIG. 01 // BITMAP 1-BIT · ARQUIVO
+    </figcaption>
+  </figure>
+
+  <!-- Accessible visually hidden brand identity for screen readers -->
+  <span class="sr-only">Monograma oficial do desenvolvedor</span>
+
+  <!-- Monumental staggered editorial statement with single ember accent word -->
+  <div
+    class="hero-thesis"
+    [style.opacity]="contentOpacity()"
+    [style.transform]="'translate3d(0, ' + contentTranslateY() + 'px, 0)'"
+  >
+    <h1 class="statement-display">
+      <span class="statement-line line-1">OLÁ, ME CHAMO</span>
+      <span class="statement-line line-2">
+        <span class="ember-word">VICTOR MALDINÊS</span>
+      </span>
+    </h1>
+    <p class="mono-callout thesis-meta">
+      CIÊNCIA DA COMPUTAÇÃO · SISTEMAS &amp; ARQUITETURA
+    </p>
+  </div>
+
+  <!-- Primary scroll / enter trigger (bottom-right, matching neuv.fr corner cue) -->
+  <div
+    class="hero-scroll-cue"
+    [style.opacity]="contentOpacity()"
+    [class.is-hidden]="!isHeroInteractive()"
+  >
+    <button
+      type="button"
+      class="scroll-trigger mono-callout"
+      [tabIndex]="isHeroInteractive() ? 0 : -1"
+      (click)="onEnterProjectsClick()"
+    >
+      <span>ROLE PARA PROJETOS</span>
+      <svg
+        class="trigger-arrow"
+        width="14"
+        height="14"
+        viewBox="0 0 14 14"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M7 2V12M7 12L3 8M7 12L11 8"
+          stroke="currentColor"
+          stroke-width="1.35"
+          stroke-linecap="square"
+        />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Real-time WebGL2 Navier-Stokes liquid ink seeded directly from logox-white.svg -->
+  <canvas #inkCanvas class="ink-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle tactile ring when swirling pointer through liquid monogram -->
+  <span
+    class="ink-cursor-ring"
+    [class.is-visible]="cursorOverInk()"
+    [style.transform]="'translate3d(' + cursorX() + 'px, ' + cursorY() + 'px, 0)'"
+    aria-hidden="true"
+  ></span>
+</section>

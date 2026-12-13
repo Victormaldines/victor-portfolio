@@ -1,0 +1,36 @@
+<a class="skip-link mono-callout" href="#projetos" (click)="$event.preventDefault(); enterProjects()">
+  Pular para projetos
+</a>
+
+<app-top-nav
+  [visible]="isNavVisible()"
+  (returnToHero)="returnToHero()"
+  (focusProjects)="focusProjects()"
+/>
+
+<main class="portal-runway">
+  <div class="sticky-viewport">
+    <app-hero-ink-portal
+      [progress]="portalProgress()"
+      [cellPx]="gridCellPx()"
+      (enterProjects)="enterProjects()"
+    />
+
+    <app-projects-gallery
+      [visible]="isGalleryVisible()"
+      [interactive]="isGalleryInteractive()"
+      [revealProgress]="portalProgress()"
+      [cellPx]="gridCellPx()"
+      (exitUp)="returnToHero()"
+    />
+  </div>
+</main>
+
+<app-project-detail-modal
+  [project]="inspectedProject()"
+  [nextSlot]="nextInspectedSlot()"
+  (closeModal)="closeProjectModal()"
+  (selectNext)="inspectNextProject($event)"
+/>
+
+<div class="film-grain-layer" aria-hidden="true"></div>

@@ -1,0 +1,157 @@
+:host { display: block; width: 100%; }
+
+.slot-card {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  display: block;
+}
+
+.slot-frame {
+  position: relative;
+  width: 100%;
+  max-height: calc(100dvh - var(--nav-height) - 216px);
+  background: var(--surface-paper-warm);
+  border: 1px solid var(--hairline-on-light-strong);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.28s var(--ease-expo-out);
+}
+
+.slot-card.is-published .slot-frame {
+  background: var(--surface-ink);
+  border-color: var(--text-on-light);
+}
+
+.slot-card:hover .slot-frame,
+.slot-card:focus-visible .slot-frame,
+:host.is-active .slot-frame { border-color: var(--text-on-light); }
+
+.published-media {
+  position: absolute;
+  inset: -4% -6%;
+  transition: transform 0.72s var(--ease-expo-out);
+}
+
+.published-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(1) contrast(1.12) sepia(0.24) hue-rotate(-42deg) saturate(2.35);
+  transition:
+    transform 0.6s var(--ease-expo-out),
+    filter 0.48s var(--ease-expo-out);
+}
+
+.ember-tint-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 70% 28%,
+    rgba(236, 32, 37, 0.24),
+    rgba(236, 32, 37, 0.11) 62%,
+    rgba(11, 12, 15, 0.08) 100%
+  );
+  mix-blend-mode: screen;
+  opacity: 1;
+  transition: opacity 0.48s var(--ease-expo-out);
+}
+
+.slot-card.is-published:hover .published-cover-img,
+.slot-card.is-published:focus-visible .published-cover-img {
+  transform: scale(1.035);
+  filter: grayscale(0) contrast(1) sepia(0) hue-rotate(0deg) saturate(1);
+}
+
+.slot-card.is-published:hover .ember-tint-veil,
+.slot-card.is-published:focus-visible .ember-tint-veil {
+  opacity: 0;
+}
+
+.crop-mark.on-cover { border-color: rgba(243, 243, 243, 0.45); }
+
+.inspect-pill {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  background: rgba(11, 12, 15, 0.88);
+  border: 1px solid var(--hairline-on-dark-strong);
+  color: var(--text-on-dark);
+  font-size: 0.625rem;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.25s var(--ease-expo-out), transform 0.25s var(--ease-expo-out);
+}
+
+.slot-card.is-published:hover .inspect-pill,
+.slot-card.is-published:focus-visible .inspect-pill { opacity: 1; transform: translateY(0); }
+
+.frame-halftone { position: absolute; inset: 0; opacity: 0.72; pointer-events: none; }
+.plate-code, .screen-spec { position: absolute; z-index: 3; font-size: 0.625rem; color: var(--text-on-light-muted); }
+.plate-code { top: 16px; left: 26px; }
+.screen-spec { bottom: 16px; right: 26px; }
+
+.plate-artwork {
+  position: relative;
+  z-index: 1;
+  width: 72%;
+  height: 76%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.72s var(--ease-expo-out);
+}
+
+.plate-dither-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  image-rendering: pixelated;
+  opacity: 0.25;
+  transition: opacity 0.35s var(--ease-expo-out);
+}
+
+.slot-card:hover .plate-dither-img,
+:host.is-active .plate-dither-img { opacity: 0.38; }
+
+.empty-seal {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  background: rgba(243, 243, 243, 0.92);
+  border: 1px solid var(--hairline-on-light-strong);
+}
+
+.seal-mark { width: 6px; height: 6px; background: var(--accent-ember); display: inline-block; flex-shrink: 0; }
+.seal-label { font-size: 0.6875rem; color: var(--text-on-light); }
+
+.slot-legend { margin-top: 12px; display: flex; flex-direction: column; gap: 4px; }
+.legend-row-primary { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.legend-title { color: var(--text-on-light); }
+.legend-discipline { color: var(--text-on-light-muted); font-size: 0.6875rem; }
+.legend-arrow { color: var(--text-on-light); flex-shrink: 0; transition: transform 0.25s var(--ease-expo-out), color 0.25s var(--ease-expo-out); }
+.slot-card:hover .legend-arrow, .slot-card:focus-visible .legend-arrow { transform: translateX(4px); color: var(--accent-ember); }
+
+@media (max-width: 767px) {
+  .slot-frame { aspect-ratio: 4 / 5 !important; max-height: 54dvh; }
+  .inspect-pill { opacity: 1; transform: translateY(0); }
+}
