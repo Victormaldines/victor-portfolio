@@ -1,0 +1,9 @@
+:host {
+  display: inline;
+}
+
+.scramble-output {
+  display: inline;
+  white-space: pre-wrap;
+  font-variant-numeric: tabular-nums;
+}

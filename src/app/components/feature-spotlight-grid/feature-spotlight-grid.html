@@ -1,6 +1,8 @@
 <section class="f08-section" aria-label="Arquitetura e funcionalidades do projeto">
   <div class="f08-header">
-    <h2 class="f08-heading">{{ heading() }}</h2>
+    <h2 class="f08-heading" [attr.aria-label]="heading()">
+      <app-scramble-text [text]="heading()" [speed]="24" trigger="in-view" />
+    </h2>
     <p class="f08-subtitle">{{ subtitle() }}</p>
   </div>
 
@@ -72,6 +74,19 @@
             @case ('sparkles') {
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">
                 <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
+              </svg>
+            }
+            @case ('shield') {
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">
+                <path d="M12 3L4.5 6V12C4.5 16.8 7.8 20.5 12 22C16.2 20.5 19.5 16.8 19.5 12V6L12 3Z" />
+                <path d="M9 12L11 14L15.5 9.5" />
+              </svg>
+            }
+            @case ('database') {
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter">
+                <ellipse cx="12" cy="6" rx="7.5" ry="3" />
+                <path d="M4.5 6V18C4.5 19.66 7.86 21 12 21C16.14 21 19.5 19.66 19.5 18V6" />
+                <path d="M4.5 12C4.5 13.66 7.86 15 12 15C16.14 15 19.5 13.66 19.5 12" />
               </svg>
             }
           }

@@ -66,7 +66,12 @@
   <div class="slot-legend">
     <div class="legend-row-primary">
       <span class="mono-callout legend-title">
-        {{ slot().indexLabel }} — {{ slot().title }}
+        <app-scramble-text
+          [text]="slot().indexLabel + ' — ' + slot().title"
+          [speed]="24"
+          [delay]="revealDelay()"
+          [play]="reveal()"
+        />
       </span>
       <svg
         class="legend-arrow"

@@ -37,10 +37,14 @@
     [style.opacity]="contentOpacity()"
     [style.transform]="'translate3d(0, ' + contentTranslateY() + 'px, 0)'"
   >
-    <h1 class="statement-display">
-      <span class="statement-line line-1">OLÁ, ME CHAMO</span>
+    <h1 class="statement-display" aria-label="Olá, me chamo Victor Maldinês">
+      <span class="statement-line line-1">
+        <app-scramble-text text="OLÁ, ME CHAMO" [speed]="36" [delay]="40" [play]="heroTextRevealed()" />
+      </span>
       <span class="statement-line line-2">
-        <span class="ember-word">VICTOR MALDINÊS</span>
+        <span class="ember-word">
+          <app-scramble-text text="VICTOR MALDINÊS" [speed]="38" [delay]="220" [play]="heroTextRevealed()" />
+        </span>
       </span>
     </h1>
     <p class="mono-callout thesis-meta">
@@ -81,6 +85,13 @@
 
   <!-- Real-time WebGL2 Navier-Stokes liquid ink seeded directly from logox-white.svg -->
   <canvas #inkCanvas class="ink-canvas" aria-hidden="true"></canvas>
+
+  <!-- Zero-flash archival paper veil covering only until WebGL2 paints initial solid #f3f3f3 frame -->
+  <div
+    class="intro-paper-veil"
+    [class.is-released]="!introVeilVisible()"
+    aria-hidden="true"
+  ></div>
 
   <!-- Subtle tactile ring when swirling pointer through liquid monogram -->
   <span

@@ -1,0 +1,42 @@
+<div
+  class="code-block-card"
+  [style.aspect-ratio]="aspectRatio()"
+  [style.--gutter-ch]="gutterChars() + 'ch'"
+  [attr.data-language]="language()"
+>
+  <div class="code-block-header">
+    <span class="code-block-title">{{ headerLabel() }}</span>
+
+    <button
+      type="button"
+      class="code-copy-btn"
+      [class.is-copied]="copyState() === 'copied'"
+      [class.is-error]="copyState() === 'error'"
+      [attr.aria-label]="copyAriaLabel()"
+      (click)="onCopy()"
+    >
+      @switch (copyState()) {
+        @case ('copied') {
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <path d="M5 13l4 4L19 7" />
+          </svg>
+        }
+        @case ('error') {
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+            <path d="M6 6l12 12M18 6l-12 12" />
+          </svg>
+        }
+        @default {
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <rect x="9" y="9" width="11" height="11" />
+            <path d="M5 15H4V4h11v1" />
+          </svg>
+        }
+      }
+    </button>
+  </div>
+
+  <div class="code-scroll-region" role="region" [attr.aria-label]="headerLabel()" tabindex="0">
+    <pre class="code-pre"><code class="code-body" [class.with-numbers]="hasLineNumbers()">@for (line of lines(); track line.number) {<div class="code-line" [attr.data-line]="line.number"><span class="line-content">@for (tok of line.tokens; track $index) {<span [class]="'tok-' + tok.kind">{{ tok.text }}</span>}</span></div>}</code></pre>
+  </div>
+</div>

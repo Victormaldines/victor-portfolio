@@ -14,10 +14,10 @@
 
 @media (min-width: 768px) {
   .f08-section {
-    min-height: calc(100dvh - var(--nav-height));
+    min-height: calc(var(--modal-h, 100dvh) - var(--nav-height));
     justify-content: center;
-    padding-top: 48px;
-    padding-bottom: 48px;
+    padding-top: 44px;
+    padding-bottom: 44px;
   }
 }
 

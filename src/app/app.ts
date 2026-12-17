@@ -37,6 +37,9 @@ export class App {
   });
 
   // Frame-rate-independent inertial scroll damping (Lenis-like fluidity)
+  private static readonly PORTAL_SNAP_THRESHOLD = 0.42;
+  private static readonly PORTAL_SCROLL_SNAP_DELAY_MS = 2000;
+
   private targetScrollY = 0;
   private wheelGlideActive = false;
   private dampedProgress = 0;
@@ -44,6 +47,9 @@ export class App {
   private lastTickTime = 0;
   private loopRafId: number | null = null;
   private smoothScrollRaf: number | null = null;
+  private scrollSnapTimer: ReturnType<typeof setTimeout> | null = null;
+  private resizeSnapTimer: ReturnType<typeof setTimeout> | null = null;
+  private isResizingSync = false;
 
   constructor() {
     afterNextRender(() => {
@@ -55,6 +61,7 @@ export class App {
 
       this.destroyRef.onDestroy(() => {
         window.removeEventListener('wheel', handleWheel);
+        this.clearSnapTimers();
         if (this.loopRafId !== null) cancelAnimationFrame(this.loopRafId);
         if (this.smoothScrollRaf !== null) cancelAnimationFrame(this.smoothScrollRaf);
       });
@@ -84,6 +91,7 @@ export class App {
 
     // Intercept vertical wheel inside the ink portal for silky damped scroll inertia
     event.preventDefault();
+    this.clearSnapTimers();
     if (this.smoothScrollRaf !== null) {
       cancelAnimationFrame(this.smoothScrollRaf);
       this.smoothScrollRaf = null;
@@ -102,27 +110,77 @@ export class App {
     // Slightly tempered velocity (0.82x) so slow scrolling reveals every ink curl cleanly
     this.targetScrollY = Math.max(0, Math.min(maxScroll, this.targetScrollY + dy * 0.82));
     this.ensureLoopRunning();
+    this.scheduleScrollSnap(App.PORTAL_SCROLL_SNAP_DELAY_MS);
   }
 
   protected onScroll(): void {
+    if (this.isResizingSync) return;
     if (!this.wheelGlideActive && this.smoothScrollRaf === null) {
       this.targetScrollY = window.scrollY;
+      this.scheduleScrollSnap(App.PORTAL_SCROLL_SNAP_DELAY_MS);
     }
     this.updateRawProgress();
     this.ensureLoopRunning();
   }
 
   protected onResize(): void {
-    this.syncLayoutAndProgress(false);
+    this.portfolio.setGridCellPx(window.innerWidth);
+
+    const prevProgress = this.rawProgress;
+    const newMaxScroll = this.getMaxPortalScroll();
+
+    // Preserve the user's current section across viewport resizes so scrollHeight changes
+    // (e.g. mobile <-> desktop runway or DevTools open/close) never strand the page in white ink.
+    let preservedProgress: number;
+    if (
+      this.portfolio.isModalOpen() ||
+      this.portfolio.isGalleryInteractive() ||
+      this.portfolio.portalProgress() >= 0.76 ||
+      prevProgress >= 0.76
+    ) {
+      preservedProgress = 1;
+    } else if (prevProgress <= 0.12 && this.portfolio.portalProgress() <= 0.12) {
+      preservedProgress = 0;
+    } else {
+      preservedProgress = prevProgress;
+    }
+
+    const alignedY = Math.round(preservedProgress * newMaxScroll);
+    this.clearSnapTimers();
+    this.wheelGlideActive = false;
+    if (this.smoothScrollRaf !== null) {
+      cancelAnimationFrame(this.smoothScrollRaf);
+      this.smoothScrollRaf = null;
+    }
+
+    this.isResizingSync = true;
+    window.scrollTo(0, alignedY);
+    this.targetScrollY = alignedY;
+    this.rawProgress = preservedProgress;
+    this.dampedProgress = preservedProgress;
+    this.portfolio.setPortalProgress(preservedProgress);
+    queueMicrotask(() => {
+      this.isResizingSync = false;
+    });
+
+    // If resized mid-transition, resolve cleanly to Projetos (>= threshold) or Home (< threshold)
+    if (preservedProgress > 0.01 && preservedProgress < 0.99) {
+      this.resizeSnapTimer = setTimeout(() => {
+        this.resizeSnapTimer = null;
+        this.snapPortalByThreshold();
+      }, 150);
+    }
   }
 
   protected enterProjects(): void {
+    this.clearSnapTimers();
     this.wheelGlideActive = false;
     const targetY = this.getMaxPortalScroll();
     this.animateScrollTo(targetY, 1350);
   }
 
   protected returnToHero(): void {
+    this.clearSnapTimers();
     this.wheelGlideActive = false;
     this.portfolio.clearNotice();
     this.animateScrollTo(0, 1150);
@@ -131,6 +189,7 @@ export class App {
   protected focusProjects(): void {
     const targetY = this.getMaxPortalScroll();
     if (window.scrollY < targetY - 4) {
+      this.clearSnapTimers();
       this.wheelGlideActive = false;
       this.animateScrollTo(targetY, 700);
     }
@@ -211,6 +270,45 @@ export class App {
 
   private getMaxPortalScroll(): number {
     return Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  }
+
+  private clearSnapTimers(): void {
+    if (this.scrollSnapTimer !== null) {
+      clearTimeout(this.scrollSnapTimer);
+      this.scrollSnapTimer = null;
+    }
+    if (this.resizeSnapTimer !== null) {
+      clearTimeout(this.resizeSnapTimer);
+      this.resizeSnapTimer = null;
+    }
+  }
+
+  private scheduleScrollSnap(delayMs: number): void {
+    if (this.portfolio.isModalOpen()) return;
+    if (this.scrollSnapTimer !== null) {
+      clearTimeout(this.scrollSnapTimer);
+    }
+    this.scrollSnapTimer = setTimeout(() => {
+      this.scrollSnapTimer = null;
+      this.snapPortalByThreshold();
+    }, delayMs);
+  }
+
+  private snapPortalByThreshold(): void {
+    if (this.portfolio.isModalOpen() || this.smoothScrollRaf !== null) return;
+    const progress = this.rawProgress;
+    if (progress <= 0.015 || progress >= 0.985) return;
+
+    this.wheelGlideActive = false;
+    const maxScroll = this.getMaxPortalScroll();
+    if (progress >= App.PORTAL_SNAP_THRESHOLD) {
+      const remaining = 1 - progress;
+      const duration = Math.max(420, Math.round(remaining * 950));
+      this.animateScrollTo(maxScroll, duration);
+    } else {
+      const duration = Math.max(420, Math.round(progress * 950));
+      this.animateScrollTo(0, duration);
+    }
   }
 
   private animateScrollTo(targetY: number, durationMs: number): void {

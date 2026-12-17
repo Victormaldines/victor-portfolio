@@ -1,0 +1,158 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+/* Astryx-inspired CodeBlock card tuned to our archival dark ink surface */
+.code-block-card {
+  --gutter-ch: 3ch;
+  --cb-border: rgba(243, 243, 243, 0.14);
+  --cb-bg: #101216;
+  --cb-header-bg: #13151a;
+  --cb-muted: #9a9fa8;
+  --cb-property: #90d7c8;
+  --cb-string: #a4d6a3;
+  --cb-number: #ffb37e;
+  --cb-keyword: #efa8ff;
+  --cb-punctuation: #9a9fa8;
+  --cb-plain: #e2e5ea;
+
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: var(--cb-bg);
+  border: 1px solid var(--cb-border);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.code-block-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 14px;
+  background: var(--cb-header-bg);
+  border-bottom: 1px solid var(--cb-border);
+}
+
+.code-block-title {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--cb-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.code-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--cb-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    color 0.2s var(--ease-expo-out),
+    background-color 0.2s var(--ease-expo-out),
+    border-color 0.2s var(--ease-expo-out);
+}
+
+.code-copy-btn:hover,
+.code-copy-btn:focus-visible {
+  color: var(--text-on-dark);
+  background: rgba(243, 243, 243, 0.08);
+  border-color: rgba(243, 243, 243, 0.16);
+}
+
+.code-copy-btn.is-copied {
+  color: #a4d6a3;
+  background: rgba(164, 214, 163, 0.12);
+  border-color: rgba(164, 214, 163, 0.35);
+}
+
+.code-copy-btn.is-error {
+  color: var(--accent-ember);
+  background: rgba(236, 32, 37, 0.12);
+  border-color: rgba(236, 32, 37, 0.4);
+}
+
+.code-scroll-region {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(243, 243, 243, 0.22) transparent;
+}
+
+.code-scroll-region:focus-visible {
+  outline: 1px solid var(--accent-ember);
+  outline-offset: -1px;
+}
+
+.code-pre {
+  margin: 0;
+  min-width: max-content;
+  min-height: 100%;
+  position: relative;
+}
+
+.code-body {
+  position: relative;
+  display: block;
+  padding: 12px 16px;
+  font-family: var(--font-mono);
+  font-size: 0.78125rem;
+  line-height: 1.54;
+  tab-size: 2;
+  white-space: pre;
+  color: var(--cb-plain);
+}
+
+/* Continuous vertical 1px gutter divider matching astryx-code-block */
+.code-body.with-numbers::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(16px + var(--gutter-ch) + 12px);
+  border-inline-start: 1px solid var(--cb-border);
+  pointer-events: none;
+}
+
+.code-body.with-numbers .code-line {
+  display: grid;
+  grid-template-columns: var(--gutter-ch) 1fr;
+  column-gap: 25px;
+}
+
+.code-body.with-numbers .code-line::before {
+  content: attr(data-line);
+  text-align: end;
+  user-select: none;
+  color: rgba(154, 159, 168, 0.58);
+  font-variant-numeric: tabular-nums;
+}
+
+.line-content {
+  display: block;
+}
+
+/* Astryx neutral dark syntax palette */
+.tok-property { color: var(--cb-property); }
+.tok-string { color: var(--cb-string); }
+.tok-number { color: var(--cb-number); }
+.tok-keyword { color: var(--cb-keyword); }
+.tok-punctuation { color: var(--cb-punctuation); }
+.tok-plain { color: var(--cb-plain); }

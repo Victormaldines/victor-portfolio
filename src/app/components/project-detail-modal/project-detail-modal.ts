@@ -10,13 +10,15 @@ import {
   viewChild,
 } from '@angular/core';
 import { PortfolioProjectSlot } from '../../core/portfolio.models';
+import { CodeBlock } from '../code-block/code-block';
 import { FeatureSpotlightGrid } from '../feature-spotlight-grid/feature-spotlight-grid';
 import { LightboxSlide, PlateLightbox } from '../plate-lightbox/plate-lightbox';
+import { ScrambleText } from '../scramble-text/scramble-text';
 import { TechChip } from '../tech-chip/tech-chip';
 
 @Component({
   selector: 'app-project-detail-modal',
-  imports: [NgOptimizedImage, PlateLightbox, FeatureSpotlightGrid, TechChip],
+  imports: [NgOptimizedImage, PlateLightbox, FeatureSpotlightGrid, ScrambleText, TechChip, CodeBlock],
   templateUrl: './project-detail-modal.html',
   styleUrl: './project-detail-modal.css',
   host: {
@@ -54,7 +56,15 @@ export class ProjectDetailModal {
       height: p.height,
       alt: p.alt,
     }));
-    return [...primary, ...secondary];
+    const tertiary = (d.tertiaryPlates ?? []).map((p) => ({
+      figure: p.figure,
+      caption: p.caption,
+      src: p.src,
+      width: p.width,
+      height: p.height,
+      alt: p.alt,
+    }));
+    return [...primary, ...secondary, ...tertiary];
   });
 
   constructor() {
@@ -107,6 +117,15 @@ export class ProjectDetailModal {
   protected onBackdropClick(event: MouseEvent): void {
     if (event.target === event.currentTarget) {
       this.closeModal.emit();
+    }
+  }
+
+  protected onBackdropWheel(event: WheelEvent): void {
+    if (this.lightboxIndex() !== null) return;
+    const scroller = this.scrollerRef()?.nativeElement;
+    if (!scroller) return;
+    if (!scroller.contains(event.target as Node | null)) {
+      scroller.scrollTop += event.deltaY;
     }
   }
 

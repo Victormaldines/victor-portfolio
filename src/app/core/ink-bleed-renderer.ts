@@ -1,6 +1,8 @@
 export interface InkBleedOptions {
   readonly logoSrc: string;
   readonly reducedMotion?: boolean;
+  readonly initialProgress?: number;
+  readonly onReady?: () => void;
 }
 
 interface FBO {
@@ -585,6 +587,7 @@ export class InkBleedRenderer {
   private lastActivityTime = 0;
   private lastFrameTime = 0;
   private rafId: number | null = null;
+  private readonly onReadyCallback?: () => void;
 
   private readonly onContextLost = (e: Event): void => {
     e.preventDefault();
@@ -604,6 +607,11 @@ export class InkBleedRenderer {
   constructor(canvas: HTMLCanvasElement, options: InkBleedOptions) {
     this.canvas = canvas;
     this.reducedMotion = Boolean(options.reducedMotion);
+    const initial = Math.max(0, Math.min(1, options.initialProgress ?? 0));
+    this.targetProgress = initial;
+    this.currentProgress = initial;
+    this.idleBlend = initial > 0.01 ? 0 : 1;
+    this.onReadyCallback = options.onReady;
     this.canvas.addEventListener('webglcontextlost', this.onContextLost);
     this.canvas.addEventListener('webglcontextrestored', this.onContextRestored);
     this.initContext();
@@ -810,8 +818,15 @@ export class InkBleedRenderer {
     if (this.gl) {
       this.uploadLogoTextures(this.gl, img);
       this.seedInitialDye(this.gl);
+      if (this.currentProgress > 0.85) {
+        this.fillScreenDyeFull(this.gl);
+      }
+      this.renderDisplay(this.gl);
+    } else if (this.ctx2d) {
+      this.render2DFallback(this.ctx2d, img);
     }
     this.ready = true;
+    this.onReadyCallback?.();
     this.wake();
   }
 
@@ -981,6 +996,17 @@ export class InkBleedRenderer {
     this.blit(gl, this.logoDye.write);
   }
 
+  private fillScreenDyeFull(gl: WebGL2RenderingContext): void {
+    if (!this.scrDye) return;
+    for (const target of [this.scrDye.read, this.scrDye.write]) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, target.fbo);
+      gl.viewport(0, 0, target.width, target.height);
+      gl.clearColor(1, 1, 0, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
   setReducedMotion(reduced: boolean): void {
     this.reducedMotion = reduced;
     this.wake();
@@ -1060,6 +1086,7 @@ export class InkBleedRenderer {
       this.canvas.width = this.width;
       this.canvas.height = this.height;
     }
+    this.redraw();
     this.wake();
   }
 

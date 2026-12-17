@@ -15,10 +15,18 @@ export interface ProjectVisualPlate {
   readonly width: number;
   readonly height: number;
   readonly alt: string;
-  readonly layout: 'wide' | 'detail' | 'detail-left' | 'wide-right';
+  readonly layout: 'wide' | 'detail' | 'detail-left' | 'wide-right' | 'trio-a' | 'trio-b' | 'trio-c';
 }
 
-export type FeatureIconKey = 'layers' | 'eye' | 'api' | 'grid' | 'zap' | 'sparkles';
+export type FeatureIconKey =
+  | 'layers'
+  | 'eye'
+  | 'api'
+  | 'grid'
+  | 'zap'
+  | 'sparkles'
+  | 'shield'
+  | 'database';
 
 export interface ProjectFeatureCard {
   readonly icon: FeatureIconKey;
@@ -34,6 +42,14 @@ export interface ProjectHeroMedia {
   readonly caption?: string;
 }
 
+export interface ProjectHeroCode {
+  readonly title: string;
+  readonly language: string;
+  readonly code: string;
+  readonly aspectRatio: string;
+  readonly caption?: string;
+}
+
 export interface ProjectDetailContent {
   readonly headlineLines: readonly [string, string];
   readonly displayWordmark: string;
@@ -42,15 +58,22 @@ export interface ProjectDetailContent {
   readonly deployUrl: string;
   readonly deployHostLabel: string;
   readonly deployNote?: string;
+  readonly repoUrl?: string;
+  readonly repoLabel?: string;
   readonly heroMedia?: ProjectHeroMedia;
+  readonly heroCode?: ProjectHeroCode;
   readonly technologies: readonly string[];
   readonly metadata: readonly ProjectMetadataItem[];
   readonly visualPlates: readonly ProjectVisualPlate[];
   readonly featuresHeading: string;
   readonly featuresSubtitle: string;
   readonly featureCards: readonly ProjectFeatureCard[];
+  readonly secondarySectionTitle?: string;
   readonly secondaryBreather?: string;
   readonly secondaryPlates?: readonly ProjectVisualPlate[];
+  readonly tertiarySectionTitle?: string;
+  readonly tertiaryBreather?: string;
+  readonly tertiaryPlates?: readonly ProjectVisualPlate[];
   readonly colophonNote?: string;
 }
 

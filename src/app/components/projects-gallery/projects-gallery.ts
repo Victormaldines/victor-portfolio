@@ -15,10 +15,11 @@ import { PortfolioProjectSlot } from '../../core/portfolio.models';
 import { PortfolioService } from '../../core/portfolio.service';
 import { BlueprintGrid } from '../blueprint-grid/blueprint-grid';
 import { ProjectSlotCard } from '../project-slot-card/project-slot-card';
+import { ScrambleText } from '../scramble-text/scramble-text';
 
 @Component({
   selector: 'app-projects-gallery',
-  imports: [BlueprintGrid, ProjectSlotCard],
+  imports: [BlueprintGrid, ProjectSlotCard, ScrambleText],
   templateUrl: './projects-gallery.html',
   styleUrl: './projects-gallery.css',
   host: {

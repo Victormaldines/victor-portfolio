@@ -21,7 +21,9 @@
 
   <div class="gallery-subheader">
     <div class="subheader-left">
-      <h2 class="mono-callout section-heading">PROJETOS SELECIONADOS</h2>
+      <h2 class="mono-callout section-heading" aria-label="Projetos selecionados">
+        <app-scramble-text text="PROJETOS SELECIONADOS" [speed]="26" [play]="visible()" />
+      </h2>
       <p class="mono-callout index-counter" aria-live="polite">
         <span class="counter-current">{{ counter().current }}</span>
         <span class="counter-slash" aria-hidden="true">/</span>
@@ -64,6 +66,8 @@
           <app-project-slot-card
             [slot]="slot"
             [active]="activeIndex() === i"
+            [reveal]="visible()"
+            [revealDelay]="i * 90"
             [parallaxTransform]="getParallaxShift(i)"
             (selectSlot)="onSelectSlot($event, i)"
           />

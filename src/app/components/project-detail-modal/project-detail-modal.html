@@ -6,6 +6,7 @@
       aria-modal="true"
       aria-labelledby="modal-project-title"
       (click)="onBackdropClick($event)"
+      (wheel)="onBackdropWheel($event)"
     >
       <div #modalScroller class="modal-shell">
         <!-- Fixed/Sticky top chrome matching neuv.fr .entete -->
@@ -59,13 +60,34 @@
             <p class="mono-callout meta-muted">
               PROJETO SELECIONADO <span class="ember-slash">/</span> {{ slot.indexLabel }}
             </p>
-            <h1 id="modal-project-title" class="ouverture-titre">
-              <span>{{ d.headlineLines[0] }}</span>
-              <span class="ember-word">{{ d.headlineLines[1] }}</span>
+            <h1
+              id="modal-project-title"
+              class="ouverture-titre"
+              [attr.aria-label]="d.headlineLines[0] + ' ' + d.headlineLines[1]"
+            >
+              <span>
+                <app-scramble-text [text]="d.headlineLines[0]" [speed]="28" [delay]="60" trigger="load" />
+              </span>
+              <span class="ember-word">
+                <app-scramble-text [text]="d.headlineLines[1]" [speed]="42" [delay]="280" trigger="load" />
+              </span>
             </h1>
             <p class="mono-callout ouverture-stack">{{ slot.discipline }}</p>
 
             <div class="ouverture-actions">
+              @if (d.repoUrl; as repo) {
+                <div class="ouverture-repo">
+                  <span class="mono-callout meta-muted">REPOSITÓRIO</span>
+                  <a
+                    class="fiche-val fiche-link"
+                    [href]="repo"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {{ d.repoLabel || repo }}&nbsp;↗
+                  </a>
+                </div>
+              }
               <a
                 class="deploy-cta mono-callout"
                 [href]="d.deployUrl"
@@ -90,9 +112,23 @@
 
           <figure
             class="ouverture-plate"
-            [class.is-landscape]="!!d.heroMedia"
+            [class.is-landscape]="!!d.heroMedia || !!d.heroCode"
           >
-            @if (d.heroMedia; as media) {
+            @if (d.heroCode; as snippet) {
+              <app-code-block
+                [title]="snippet.title"
+                [language]="snippet.language"
+                [code]="snippet.code"
+                [aspectRatio]="snippet.aspectRatio"
+                [hasLineNumbers]="true"
+              />
+              @if (snippet.caption) {
+                <figcaption class="mono-callout plate-caption">
+                  <span class="caption-dot" aria-hidden="true"></span>
+                  <span>{{ snippet.caption }}</span>
+                </figcaption>
+              }
+            } @else if (d.heroMedia; as media) {
               <div class="plate-box is-media">
                 <img
                   [ngSrc]="media.src"
@@ -131,7 +167,9 @@
 
         <!-- Section 2: Presentation & 12-Col Metadata Band (neuv.fr .presentation.grille) -->
         <section class="modal-presentation editorial-grid">
-          <p class="presentation-wordmark" aria-hidden="true">{{ d.displayWordmark }}</p>
+          <p class="presentation-wordmark" aria-hidden="true">
+            <app-scramble-text [text]="d.displayWordmark" [speed]="38" trigger="in-view" />
+          </p>
 
           <dl class="fiche">
             @for (item of d.metadata; track item.label) {
@@ -156,7 +194,9 @@
           </dl>
 
           <div class="propos">
-            <h2 class="propos-subhead">{{ d.subhead }}</h2>
+            <h2 class="propos-subhead" [attr.aria-label]="d.subhead">
+              <app-scramble-text [text]="d.subhead" [speed]="16" [delay]="140" trigger="in-view" />
+            </h2>
             <p class="propos-desc">{{ d.description }}</p>
 
             <ul class="tech-list" aria-label="Principais tecnologias utilizadas">
@@ -210,9 +250,18 @@
           [colophonNote]="d.colophonNote"
         />
 
-        <!-- Section 4b: Editorial Breather + Secondary Visual Spread (neuv.fr .souffle + .toile--suite) -->
+        <!-- Section 4b: Secondary Visual Spread (neuv.fr .souffle + .toile--suite) -->
         @if (d.secondaryPlates && d.secondaryPlates.length > 0) {
-          <section class="modal-toile modal-toile-suite editorial-grid" aria-label="Fluxos detalhados do sistema">
+          <section
+            class="modal-toile modal-toile-suite editorial-grid"
+            [class.has-following-spread]="!!(d.tertiaryPlates && d.tertiaryPlates.length > 0)"
+            [attr.aria-label]="d.secondarySectionTitle || 'Fluxos detalhados do sistema'"
+          >
+            @if (d.secondarySectionTitle; as secTitle) {
+              <h3 class="spread-section-heading" [attr.aria-label]="secTitle">
+                <app-scramble-text [text]="secTitle" [speed]="26" trigger="in-view" />
+              </h3>
+            }
             @if (d.secondaryBreather) {
               <p class="breather-label mono-callout">{{ d.secondaryBreather }}</p>
             }
@@ -223,6 +272,58 @@
                 [class.fig-detail]="plate.layout === 'detail'"
                 [class.fig-detail-left]="plate.layout === 'detail-left'"
                 [class.fig-wide-right]="plate.layout === 'wide-right'"
+                [class.fig-trio-a]="plate.layout === 'trio-a'"
+                [class.fig-trio-b]="plate.layout === 'trio-b'"
+                [class.fig-trio-c]="plate.layout === 'trio-c'"
+              >
+                <button
+                  type="button"
+                  class="spread-frame spread-trigger"
+                  [attr.aria-label]="'Ampliar ' + plate.figure + ' — ' + plate.caption"
+                  (click)="openSlideByFigure(plate.figure)"
+                >
+                  <img
+                    [ngSrc]="plate.src"
+                    [width]="plate.width"
+                    [height]="plate.height"
+                    [alt]="plate.alt"
+                    class="spread-img"
+                  />
+                  <span class="zoom-badge mono-callout" aria-hidden="true">AMPLIAR +</span>
+                </button>
+                <figcaption class="spread-caption mono-callout">
+                  <span>{{ plate.figure }}</span>
+                  <span class="meta-muted">{{ plate.caption }}</span>
+                </figcaption>
+              </figure>
+            }
+          </section>
+        }
+
+        <!-- Section 4c: Tertiary Visual Spread (e.g. customer-facing views) -->
+        @if (d.tertiaryPlates && d.tertiaryPlates.length > 0) {
+          <section
+            class="modal-toile modal-toile-suite editorial-grid"
+            [attr.aria-label]="d.tertiarySectionTitle || 'Telas adicionais do sistema'"
+          >
+            @if (d.tertiarySectionTitle; as tertTitle) {
+              <h3 class="spread-section-heading" [attr.aria-label]="tertTitle">
+                <app-scramble-text [text]="tertTitle" [speed]="26" trigger="in-view" />
+              </h3>
+            }
+            @if (d.tertiaryBreather) {
+              <p class="breather-label mono-callout">{{ d.tertiaryBreather }}</p>
+            }
+            @for (plate of d.tertiaryPlates; track plate.figure) {
+              <figure
+                class="spread-figure"
+                [class.fig-wide]="plate.layout === 'wide'"
+                [class.fig-detail]="plate.layout === 'detail'"
+                [class.fig-detail-left]="plate.layout === 'detail-left'"
+                [class.fig-wide-right]="plate.layout === 'wide-right'"
+                [class.fig-trio-a]="plate.layout === 'trio-a'"
+                [class.fig-trio-b]="plate.layout === 'trio-b'"
+                [class.fig-trio-c]="plate.layout === 'trio-c'"
               >
                 <button
                   type="button"
@@ -257,7 +358,9 @@
               (click)="onSelectNext()"
             >
               <span class="mono-callout meta-muted">PRÓXIMO SLOT · {{ next.indexLabel }}</span>
-              <span class="suite-name">{{ next.title }}</span>
+              <span class="suite-name">
+                <app-scramble-text [text]="next.title" [speed]="30" trigger="in-view" />
+              </span>
               <span class="mono-callout meta-muted">{{ next.discipline }}</span>
             </button>
           }

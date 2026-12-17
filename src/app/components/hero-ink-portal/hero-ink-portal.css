@@ -144,6 +144,20 @@
   display: block;
 }
 
+.intro-paper-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background-color: var(--surface-paper);
+  pointer-events: none;
+  opacity: 1;
+}
+
+.intro-paper-veil.is-released {
+  opacity: 0;
+  visibility: hidden;
+}
+
 .ink-cursor-ring {
   position: fixed;
   top: 0;

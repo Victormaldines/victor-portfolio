@@ -1,8 +1,10 @@
 import { Component, input, signal } from '@angular/core';
 import { ProjectFeatureCard } from '../../core/portfolio.models';
+import { ScrambleText } from '../scramble-text/scramble-text';
 
 @Component({
   selector: 'app-feature-spotlight-grid',
+  imports: [ScrambleText],
   templateUrl: './feature-spotlight-grid.html',
   styleUrl: './feature-spotlight-grid.css',
 })
